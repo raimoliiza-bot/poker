@@ -1,5 +1,5 @@
 // Pokkeri treener — offline tugi. Leht: võrk enne (uuendused tulevad kohe), vahemälu kui võrku pole.
-const C='pt-v82';
+const C='pt-v83';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

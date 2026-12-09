@@ -2206,7 +2206,7 @@ g+=`<text x="${x}" y="${y-27}" text-anchor="middle" style="fill:${tc};font-size:
 g+=`<text x="${x}" y="${y-14}" text-anchor="middle" style="fill:${tc};font-size:11px">${fm(p.s)} BB${o.eq?(o.eq[i]!=null&&!p.f?' · '+Math.round(o.eq[i]*100)+'%':''):(!me&&BT[p.t]?' · '+BT[p.t].em+' '+BT[p.t].sh:'')}</text>`;
 if(o.eq&&o.eq[i]!=null&&!p.f)g+=`<rect x="${x-bw+6}" y="${y+46}" width="${2*bw-12}" height="5" rx="2.5" fill="rgba(0,0,0,.45)"/><rect x="${x-bw+6}" y="${y+46}" width="${Math.max(0,(2*bw-12)*o.eq[i])}" height="5" rx="2.5" fill="${me?'#fac775':'#97c459'}"/>`;
 const c1=me?x-38:x-12,c2=me?x+2:x+22;
-if(me)g+=m.hole&&m.hole.length?miniCard(c1,y-6,m.hole[0])+miniCard(c2,y-6,m.hole[1]):'';
+if(me)g+=m.hole&&m.hole.length?(m.heroBack?cardBack(c1,y-6)+cardBack(c2,y-6):miniCard(c1,y-6,m.hole[0])+miniCard(c2,y-6,m.hole[1])):'';
 else if(!p.f){if(reveal&&p.hole)g+=miniCard(c1,y-6,p.hole[0])+miniCard(c2,y-6,p.hole[1]);else g+=cardBack(c1,y-6)+cardBack(c2,y-6);}
 else g+=`<text x="${x+20}" y="${y+22}" text-anchor="middle" style="fill:${tc};font-size:12px">Fold</text>`;
 const sn=Math.sin(a);const below=sn<-0.9||(sn>0&&sn<0.9);
@@ -2456,9 +2456,11 @@ function sqcFace(c){const col=['#1d1d1b','#c62828','#1565c0','#2e7d32'][c&3];con
 const ix=cls=>`<div class="ix ${cls}"><b>${r}</b><span>${s}</span></div>`;
 return `<div class="sf" style="color:${col}">${ix('tl')}<div class="sc2">${s}</div>${ix('br')}</div>`;}
 function sqOvOpen(){const h=G.players&&G.players[0];if(!PEEK_ON||CURV!=='mang'||!h||!h.hole.length||G.seen||h.folded)return;
+sqOvBuild(h.hole,'Sinu käsi'+(G.pos[0]?' · '+G.pos[0]:''),()=>{G.seen=true;G.peek=0;renderGame();});}
+function sqOvBuild(hole,title,onOpen){SQC.hole=hole;SQC.onOpen=onOpen;
 SQC.p=0;SQC.open=false;SQC.drag=null;let o=$('sqOv');if(!o){o=document.createElement('div');o.id='sqOv';o.className='sqov sqov3';document.body.appendChild(o);}
-o.innerHTML=`<div class="sqin"><div class="sqt">Sinu käsi${G.pos[0]?' · '+G.pos[0]:''}</div>
-<div class="sqst c2st" id="sqSt">${h.hole.map((c,k)=>`<div class="c2 k${k}"><div class="c2b"><i></i></div><div class="c2f">${sqcFace(c)}<div class="c2s"></div></div></div>`).join('')}<div class="sqhint">⇡</div></div>
+o.innerHTML=`<div class="sqin"><div class="sqt">${title}</div>
+<div class="sqst c2st" id="sqSt">${hole.map((c,k)=>`<div class="c2 k${k}"><div class="c2b"><i></i></div><div class="c2f">${sqcFace(c)}<div class="c2s"></div></div></div>`).join('')}<div class="sqhint">⇡</div></div>
 <div class="sqb"><button id="sqHide">Hiljem</button><button class="gb next" id="sqAll">Ava</button></div></div>`;
 const st=$('sqSt');
 st.onpointerdown=e=>{if(SQC.open)return;e.preventDefault();try{st.setPointerCapture(e.pointerId);}catch(_){}if(SQC.anim)cancelAnimationFrame(SQC.anim);SQC.drag={y0:e.clientY,base:SQC.p,moved:false,H:st.querySelector('.c2').offsetHeight};};
@@ -2473,8 +2475,8 @@ const rr=Math.min(5,fh*0.5);cd.querySelector('.c2b').style.clipPath=`inset(0 0 $
 const f=cd.querySelector('.c2f');f.style.top=(yf-fh).toFixed(1)+'px';f.style.height=fh.toFixed(1)+'px';f.style.opacity=q>0.005?1:0;
 cd.style.setProperty('--lift',(q*6).toFixed(1)+'px');});
 const hn=st.querySelector('.sqhint');if(hn)hn.style.opacity=p<0.03?1:0;}
-function sqcOpenNow(){if(SQC.open)return;SQC.open=true;SQC.drag=null;sqcFan();setTimeout(()=>{if(!$('sqOv'))return;G.seen=true;G.peek=0;sqOvClose();renderGame();},950);}
-function sqcFan(){const h=G.players[0];const st=$('sqSt');if(!st)return;st.outerHTML=`<div class="s3fan">${h.hole.map((c,k)=>`<div class="fc k${k}">${sqcFace(c)}</div>`).join('')}</div>`;}
+function sqcOpenNow(){if(SQC.open)return;SQC.open=true;SQC.drag=null;sqcFan();setTimeout(()=>{if(!$('sqOv'))return;const cb=SQC.onOpen;sqOvClose();if(cb)cb();},950);}
+function sqcFan(){const st=$('sqSt');if(!st)return;st.outerHTML=`<div class="s3fan">${SQC.hole.map((c,k)=>`<div class="fc k${k}">${sqcFace(c)}</div>`).join('')}</div>`;}
 function sqcAnim(to){if(SQC.anim)cancelAnimationFrame(SQC.anim);const from=SQC.p,t0=performance.now(),D=to>from?320+240*(to-from):220;
 const f=now=>{const q=Math.min(1,(now-t0)/D),e=1-Math.pow(1-q,3);sqcSet(from+(to-from)*e);if(q<1)SQC.anim=requestAnimationFrame(f);else{SQC.anim=0;if(to===1)sqcOpenNow();}};SQC.anim=requestAnimationFrame(f);}
 function sqOvClose(){const o=$('sqOv');if(o)o.remove();SQC.drag=null;if(SQC.anim){cancelAnimationFrame(SQC.anim);SQC.anim=0;}}
@@ -2640,12 +2642,16 @@ function mpPrize(n){return n<=3?[100]:n<=5?[65,35]:[50,30,20];}
 function mpPrizeTxt(n){const p=mpPrize(Math.max(2,n));return 'Auhinnad: '+p.map((x,i)=>(i+1)+'. koht '+x+'%').join(', ');}
 function mpLeft(){const S=MP.S;if(!S||!S.deadline)return '';return Math.max(0,Math.ceil((S.deadline-Date.now())/1000))+' s';}
 // --- UI ---
+function mpKey(){return MP.S?MP.S.code+':'+MP.S.handNo:'';}
+function mpCovered(){const S=MP.S;if(!PEEK_ON||!S||S.phase!=='play'||!MP.hole||!MP.hole.length)return false;const me=S.seats.find(p=>p.id===MP.me);if(!me||!me.inHand||me.folded)return false;if(S.shown&&S.shown[MP.me])return false;return MP.seenK!==mpKey();}
+function mpSqOpen(){if(!mpCovered())return;const S=MP.S;const i=S.seats.findIndex(p=>p.id===MP.me);const pos=i===S.btn?'BTN':i===S.sbI?'SB':i===S.bbI?'BB':'';const k=mpKey();
+sqOvBuild(MP.hole,'Sinu käsi'+(pos?' · '+pos:''),()=>{MP.seenK=k;mpRender();});}
 function mpTableH(){const S=MP.S;const N=S.seats.length;const mi=Math.max(0,S.seats.findIndex(p=>p.id===MP.me));const BBv_=mpBl(S)[1];const r1=x=>Math.round(x/BBv_*10)/10;
 const slots=Array.from({length:6},()=>({empty:true,in:false,n:''}));const slotOf={};
 for(let k=0;k<N;k++){const si=Math.round(k*6/N)%6;const i=(mi+k)%N;slotOf[i]=si;const p=S.seats[i];const on=p.id===MP.me||MP.host&&p.id===MP.me||(Date.now()-(MP.peers[p.id]||0)<12000)||(MP.host?false:p.id===S.hostId&&!MP.hostGone);
 slots[si]={n:(p.id===S.hostId?'⭐':'')+p.name+(on||p.id===MP.me?'':' 💤'),s:r1(p.stack),b:r1(p.bet||0),f:!!p.folded&&p.inHand,a:(p.act||'')+(S.toAct===i&&S.phase==='play'&&!S.runout?' …':''),in:!p.out||p.inHand,h:p.id===MP.me,hole:S.shown&&S.shown[p.id]?S.shown[p.id]:null,pos:i===S.btn?'BTN':i===S.sbI?'SB':i===S.bbI?'BB':'',t:null,av:null};
 if(!p.inHand&&S.phase!=='lobby'){slots[si].a=p.out?(p.place?p.place+'. koht':'väljas'):p.away?'vahele':p.stack<=0?'stack otsas':'ootab';slots[si].f=true;}}
-const m={bd:S.board||[],pot:r1(S.seats.reduce((s,p)=>s+(p.tot||0),0)),hole:MP.hole||null,btn:slotOf[S.btn]!=null?slotOf[S.btn]:-1,seats:slots};
+const m={heroBack:mpCovered(),bd:S.board||[],pot:r1(S.seats.reduce((s,p)=>s+(p.tot||0),0)),hole:MP.hole||null,btn:slotOf[S.btn]!=null?slotOf[S.btn]:-1,seats:slots};
 return mistMap(m,true,{hi:S.toAct>=0&&S.phase==='play'?slotOf[S.toAct]:null});}
 function mpActH(){const S=MP.S;const i=S.seats.findIndex(p=>p.id===MP.me);const p=S.seats[i];const BBv_=mpBl(S)[1];const r1=x=>fm(Math.round(x/BBv_*10)/10);
 if(S.phase==='lobby')return '';
@@ -2696,10 +2702,12 @@ if(MP.host)h+=`<div class="card"><h3>Seaded</h3><div class="seg" id="mpMode" sty
 ${S.mode==='turn'?`<div class="small" style="margin-top:8px">${mpPrizeTxt(S.seats.length)} · blindid 1/2, 2/4, 3/6, 5/10 …</div><div class="row" style="margin-top:8px;gap:8px;flex-wrap:nowrap"><span class="small" style="flex:1">Blindid tõusevad iga</span><select id="mpEvery" style="font-size:16px">${[5,8,10,15].map(x=>`<option value="${x}" ${S.every===x?'selected':''}>${x} käe järel</option>`).join('')}</select></div>`:''}
 <button class="gb next" id="mpGo" style="width:100%;margin-top:10px;min-height:52px" ${S.seats.length<2?'disabled':''}>Alusta mängu ▸</button></div>`;
 else h+=`<div class="card"><b>Ootame, kuni host alustab…</b></div>`;}
-else h+=`<div class="felt" style="padding:6px 4px">${mpTableH()}</div>${mpActH()}<details class="card"><summary>Laua logi</summary><div class="small" style="margin-top:6px">${S.log.slice().reverse().map(x=>`<div>${mpEsc(x)}</div>`).join('')}</div></details>
-<div class="row" style="margin:6px 0;gap:8px">${me&&S.phase!=='over'?`<label class="small"><input type="checkbox" id="mpAway" ${me.away?'checked':''}> Istun järgmised käed vahele</label>`:''}</div>
+else h+=`<div class="felt" style="padding:6px 4px">${mpTableH()}</div>${mpCovered()?'<button class="gb next" id="mpPeek" style="width:100%;margin:6px 0;min-height:44px">🂠 Vaata oma kaarte</button>':''}${mpActH()}<details class="card"><summary>Laua logi</summary><div class="small" style="margin-top:6px">${S.log.slice().reverse().map(x=>`<div>${mpEsc(x)}</div>`).join('')}</div></details>
+<div class="row" style="margin:6px 0;gap:8px">${me&&S.phase!=='over'?`<label class="small"><input type="checkbox" id="mpAway" ${me.away?'checked':''}> Istun järgmised käed vahele</label>`:''}<label class="small"><input type="checkbox" id="mpPk" ${PEEK_ON?'checked':''}> 🂠 Piilu kaarte (squeeze)</label></div>
 ${MP.host&&S.phase==='play'&&S.toAct>=0&&S.seats[S.toAct].id!==MP.me?`<button id="mpForce" class="small" style="margin-bottom:8px">⏩ Sunni ${mpEsc(S.seats[S.toAct].name)} käik (check/fold)</button>`:''}`;
 v.innerHTML=h;
+if(S.phase!=='lobby'){if(mpCovered()){const k=mpKey();const f=v.querySelector('.felt');if(f)f.onclick=mpSqOpen;if($('mpPeek'))$('mpPeek').onclick=mpSqOpen;if($('sqOv'))sqPos();else if(MP.sqAutoK!==k){MP.sqAutoK=k;mpSqOpen();}}else if($('sqOv')&&!SQC.open)sqOvClose();}
+if($('mpPk'))$('mpPk').onchange=e=>{PEEK_ON=e.target.checked;try{localStorage.setItem('pt_peek',PEEK_ON?'1':'0');}catch(_){}if(!PEEK_ON)sqOvClose();mpRender();};
 $('mpLv').onclick=()=>{mpLeave();};
 $('mpInv').onclick=async()=>{const url=location.href.split('#')[0]+'#sober-'+S.code;const t=`🃏 Tule pokkerit mängima! Laud ${S.code}: ${url}`;try{await navigator.clipboard.writeText(t);toast('Kutse kopeeritud — saada sõpradele.');}catch(e){toast(t);}};
 if($('mpGo'))$('mpGo').onclick=()=>mpStart();
